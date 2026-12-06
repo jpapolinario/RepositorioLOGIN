@@ -1,19 +1,19 @@
 package com.desafio.backend.controller;
 
 import com.desafio.backend.dto.LoginRequest;
+import com.desafio.backend.dto.UsuarioCadastroDTO;
 import com.desafio.backend.model.Usuario;
 import com.desafio.backend.repository.UsuarioRepository;
+
+import java.util.Optional;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.Optional;
-
 @RestController
 @RequestMapping("/api/usuarios")
-@CrossOrigin(origins = "http://localhost:4200")
 public class UsuarioController {
 
     private final UsuarioRepository usuarioRepository;
@@ -25,45 +25,38 @@ public class UsuarioController {
     }
 
     @PostMapping("/cadastrar")
-    public ResponseEntity<?> cadastrarUsuario(@RequestBody Usuario usuario) {
-        if (usuarioRepository.existsByEmail(usuario.getEmail())) {
+    public ResponseEntity<Object> cadastrarUsuario(@RequestBody UsuarioCadastroDTO dto) {
+        if (usuarioRepository.existsByEmail(dto.getEmail())) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("E-mail já cadastrado.");
         }
 
-        if (usuarioRepository.existsByCpf(usuario.getCpf())) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CPF já cadastrado.");
-        }
+        String senhaCriptografada = passwordEncoder.encode(dto.getSenha());
 
-        // Criptografa a senha com BCrypt antes de persistir
-        String senhaCriptografada = passwordEncoder.encode(usuario.getSenha());
-        usuario.setSenha(senhaCriptografada);
+        Usuario novoUsuario = new Usuario();
+        novoUsuario.setNome(dto.getNome());
+        novoUsuario.setEmail(dto.getEmail());
+        novoUsuario.setSenha(senhaCriptografada);
 
-        Usuario novoUsuario = usuarioRepository.save(usuario);
-        return ResponseEntity.status(HttpStatus.CREATED).body(novoUsuario);
+        Usuario usuarioSalvo = usuarioRepository.save(novoUsuario);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(usuarioSalvo);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> autenticarUsuario(@RequestBody LoginRequest login) {
-        Optional<Usuario> usuarioOpt = usuarioRepository.findByEmail(login.getEmail());
+    public ResponseEntity<Object> login(@RequestBody LoginRequest request) {
+        Optional<Usuario> usuarioOpt = usuarioRepository.findByEmail(request.getEmail());
 
         if (usuarioOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("E-mail ou senha inválidos.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Credenciais inválidas.");
         }
 
         Usuario usuario = usuarioOpt.get();
 
-        // O BCrypt compara a senha digitada com o hash salvo no banco
-        boolean senhaConfere = passwordEncoder.matches(login.getSenha(), usuario.getSenha());
-        if (!senhaConfere) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("E-mail ou senha inválidos.");
+        boolean senhaValida = passwordEncoder.matches(request.getSenha(), usuario.getSenha());
+        if (!senhaValida) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Credenciais inválidas.");
         }
 
-        return ResponseEntity.ok(usuario);
-    }
-
-    @GetMapping
-    public ResponseEntity<List<Usuario>> listarUsuarios() {
-        List<Usuario> lista = usuarioRepository.findAll();
-        return ResponseEntity.ok(lista);
+        return ResponseEntity.ok("Login realizado com sucesso!");
     }
 }
