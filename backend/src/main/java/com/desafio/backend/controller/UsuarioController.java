@@ -1,16 +1,22 @@
 package com.desafio.backend.controller;
 
-import com.desafio.backend.dto.LoginRequest;
-import com.desafio.backend.dto.UsuarioCadastroDTO;
-import com.desafio.backend.model.Usuario;
-import com.desafio.backend.repository.UsuarioRepository;
-
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.desafio.backend.dto.LoginRequest;
+import com.desafio.backend.dto.UsuarioCadastroDTO;
+import com.desafio.backend.model.Usuario;
+import com.desafio.backend.repository.UsuarioRepository;
 
 @RestController
 @RequestMapping("/api/usuarios")
@@ -58,5 +64,22 @@ public class UsuarioController {
         }
 
         return ResponseEntity.ok("Login realizado com sucesso!");
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Usuario>> listarUsuarios() {
+        List<Usuario> usuarios = usuarioRepository.findAll();
+        return ResponseEntity.ok(usuarios);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Object> buscarPorId(@PathVariable Integer id) {
+        Optional<Usuario> usuarioOpt = usuarioRepository.findById(id);
+
+        if (usuarioOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuário não encontrado.");
+        }
+
+        return ResponseEntity.ok(usuarioOpt.get());
     }
 }
