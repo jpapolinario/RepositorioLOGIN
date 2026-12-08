@@ -74,6 +74,10 @@ public class UsuarioController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Object> buscarPorId(@PathVariable Integer id) {
+        if (id == null) {
+            return ResponseEntity.badRequest().body("ID inválido.");
+        }
+
         Optional<Usuario> usuarioOpt = usuarioRepository.findById(id);
 
         if (usuarioOpt.isEmpty()) {
