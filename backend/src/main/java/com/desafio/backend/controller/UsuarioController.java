@@ -21,6 +21,8 @@ import com.desafio.backend.dto.UsuarioCadastroDTO;
 import com.desafio.backend.model.Usuario;
 import com.desafio.backend.repository.UsuarioRepository;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/usuarios")
 public class UsuarioController {
@@ -34,7 +36,7 @@ public class UsuarioController {
     }
 
     @PostMapping("/cadastrar")
-    public ResponseEntity<Object> cadastrarUsuario(@RequestBody UsuarioCadastroDTO dto) {
+    public ResponseEntity<Object> cadastrarUsuario(@Valid @RequestBody UsuarioCadastroDTO dto) {
         if (usuarioRepository.existsByEmail(dto.getEmail())) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("E-mail já cadastrado.");
         }
