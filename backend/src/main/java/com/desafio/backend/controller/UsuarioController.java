@@ -48,9 +48,7 @@ public class UsuarioController {
         novoUsuario.setEmail(dto.getEmail());
         novoUsuario.setSenha(senhaCriptografada);
 
-        Usuario usuarioSalvo = usuarioRepository.save(novoUsuario);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(usuarioSalvo);
+        return ResponseEntity.status(HttpStatus.CREATED).body("Usuário cadastrado.");
     }
 
     @PostMapping("/login")

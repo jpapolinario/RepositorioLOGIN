@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<> tratarValidacao(MethodArgumentNotValidException ex) {
+    public ResponseEntity<Object> tratarValidacao(MethodArgumentNotValidException ex) {
         Map<String, String> erros = new HashMap<>();
 
         for (FieldError erro : ex.getBindingResult().getFieldErrors()) {
