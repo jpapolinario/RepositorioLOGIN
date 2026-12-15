@@ -20,6 +20,7 @@ import com.desafio.backend.dto.LoginRequest;
 import com.desafio.backend.dto.UsuarioCadastroDTO;
 import com.desafio.backend.model.Usuario;
 import com.desafio.backend.repository.UsuarioRepository;
+import com.desafio.backend.dto.UsuarioResponseDTO;
 
 import jakarta.validation.Valid;
 
@@ -70,8 +71,12 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Usuario>> listarUsuarios() {
-        List<Usuario> usuarios = usuarioRepository.findAll();
+    public ResponseEntity<List<UsuarioResponseDTO>> listarUsuarios() {
+        List<UsuarioResponseDTO> usuarios = usuarioRepository.findAll()
+                .stream()
+                .map(UsuarioResponseDTO::new)
+                .toList();
+
         return ResponseEntity.ok(usuarios);
     }
 
@@ -87,7 +92,7 @@ public class UsuarioController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuário não encontrado.");
         }
 
-        return ResponseEntity.ok(usuarioOpt.get());
+        return ResponseEntity.ok(new UsuarioResponseDTO(usuarioOpt.get()));
     }
 
     @PutMapping("/{id}")
@@ -118,7 +123,7 @@ public class UsuarioController {
         }
 
         Usuario usuarioAtualizado = usuarioRepository.save(Objects.requireNonNull(usuario));
-        return ResponseEntity.ok(usuarioAtualizado);
+        return ResponseEntity.ok(new UsuarioResponseDTO(usuarioAtualizado));
     }
 
     @DeleteMapping("/{id}")
