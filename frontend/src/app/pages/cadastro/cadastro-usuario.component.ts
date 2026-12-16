@@ -1,7 +1,22 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
+
+type CampoCadastro =
+  | 'nome'
+  | 'email'
+  | 'senha'
+  | 'dataNascimento'
+  | 'idade'
+  | 'cpf'
+  | 'sexo'
+  | 'estadoCivil'
+  | 'cep'
+  | 'cidade'
+  | 'estado'
+  | 'endereco'
+  | 'complemento';
 
 @Component({
   selector: 'app-cadastro',
@@ -10,9 +25,10 @@ import { RouterModule } from '@angular/router';
   templateUrl: './cadastro-usuario.component.html',
   styleUrl: './cadastro.component.css'
 })
-export class CadastroComponent {
+export class CadastroComponent implements OnInit {
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
+  private router = inject(Router);
 
   mensagem = '';
   erro = '';
@@ -23,15 +39,117 @@ export class CadastroComponent {
   cadastroForm = this.fb.group({
     nome: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
-    senha: ['', [Validators.required, Validators.pattern(this.senhaForteRegex)]]
+    senha: ['', [Validators.required, Validators.pattern(this.senhaForteRegex)]],
+    dataNascimento: ['', [Validators.required, Validators.pattern(/^\d{2}\/\d{2}\/\d{4}$/)]],
+    idade: [{ value: '', disabled: true }, [Validators.required]],
+    cpf: ['', [Validators.required, Validators.pattern(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/)]],
+    sexo: ['', [Validators.required]],
+    estadoCivil: ['', [Validators.required]],
+    cep: ['', [Validators.required, Validators.pattern(/^\d{5}-\d{3}$/)]],
+    cidade: ['', [Validators.required]],
+    estado: ['', [Validators.required]],
+    endereco: ['', [Validators.required]],
+    complemento: ['', [Validators.required]]
   });
 
-  campoInvalido(nomeCampo: 'nome' | 'email' | 'senha'): boolean {
-    const campo = this.cadastroForm.get(nomeCampo);
-    return !!(campo && campo.invalid && campo.touched);
+  ngOnInit(): void {
+    this.cadastroForm.get('dataNascimento')?.valueChanges.subscribe((valor) => {
+      this.atualizarIdadeAutomatica(valor ?? '');
+    });
   }
 
-  temErro(nomeCampo: 'nome' | 'email' | 'senha', tipoErro: string): boolean {
+  private apenasDigitos(valor: string): string {
+    return valor.replace(/\D/g, '');
+  }
+
+  onDataNascimentoInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digitos = this.apenasDigitos(input.value).slice(0, 8);
+
+    let formatado = digitos;
+    if (digitos.length > 4) {
+      formatado = `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}/${digitos.slice(4)}`;
+    } else if (digitos.length > 2) {
+      formatado = `${digitos.slice(0, 2)}/${digitos.slice(2)}`;
+    }
+
+    this.cadastroForm.get('dataNascimento')?.setValue(formatado, { emitEvent: false });
+    this.atualizarIdadeAutomatica(formatado);
+  }
+
+  onCpfInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digitos = this.apenasDigitos(input.value).slice(0, 11);
+
+    let formatado = digitos;
+    if (digitos.length > 9) {
+      formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
+    } else if (digitos.length > 6) {
+      formatado = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
+    } else if (digitos.length > 3) {
+      formatado = `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
+    }
+
+    this.cadastroForm.get('cpf')?.setValue(formatado, { emitEvent: false });
+  }
+
+  onCepInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digitos = this.apenasDigitos(input.value).slice(0, 8);
+
+    const formatado = digitos.length > 5
+      ? `${digitos.slice(0, 5)}-${digitos.slice(5)}`
+      : digitos;
+
+    this.cadastroForm.get('cep')?.setValue(formatado, { emitEvent: false });
+  }
+
+  private atualizarIdadeAutomatica(dataStr: string): void {
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dataStr);
+    if (!match) {
+      this.cadastroForm.get('idade')?.setValue('', { emitEvent: false });
+      return;
+    }
+
+    const dia = Number(match[1]);
+    const mes = Number(match[2]);
+    const ano = Number(match[3]);
+
+    const dataObj = new Date(ano, mes - 1, dia);
+    const dataValida =
+      dataObj.getFullYear() === ano &&
+      dataObj.getMonth() === mes - 1 &&
+      dataObj.getDate() === dia;
+
+    if (!dataValida) {
+      this.cadastroForm.get('idade')?.setValue('', { emitEvent: false });
+      return;
+    }
+
+    const hoje = new Date();
+    let idade = hoje.getFullYear() - ano;
+    const aindaNaoFezAniversario =
+      hoje.getMonth() < mes - 1 ||
+      (hoje.getMonth() === mes - 1 && hoje.getDate() < dia);
+
+    if (aindaNaoFezAniversario) {
+      idade--;
+    }
+
+    this.cadastroForm.get('idade')?.setValue(idade >= 0 ? String(idade) : '', { emitEvent: false });
+  }
+
+  private converterDataParaIso(dataBr: string): string {
+    const [dia, mes, ano] = dataBr.split('/');
+    return `${ano}-${mes}-${dia}`;
+  }
+
+  campoInvalido(nomeCampo: CampoCadastro): boolean {
+    const campo = this.cadastroForm.get(nomeCampo);
+    return !!(campo && campo.invalid && (campo.touched || campo.dirty));
+  }
+
+  temErro(nomeCampo: CampoCadastro, tipoErro: string): boolean {
     return !!this.cadastroForm.get(nomeCampo)?.hasError(tipoErro);
   }
 
@@ -44,21 +162,39 @@ export class CadastroComponent {
       return;
     }
 
+    const raw = this.cadastroForm.getRawValue();
+
+    const payload = {
+      nome: (raw.nome ?? '').trim(),
+      email: (raw.email ?? '').trim(),
+      senha: raw.senha ?? '',
+      dataNascimento: this.converterDataParaIso(raw.dataNascimento ?? ''),
+      idade: raw.idade ? Number(raw.idade) : null,
+      cpf: this.apenasDigitos(raw.cpf ?? ''),
+      sexo: (raw.sexo ?? '').trim(),
+      estadoCivil: (raw.estadoCivil ?? '').trim(),
+      cep: this.apenasDigitos(raw.cep ?? ''),
+      cidade: (raw.cidade ?? '').trim(),
+      estado: (raw.estado ?? '').trim(),
+      endereco: (raw.endereco ?? '').trim(),
+      complemento: (raw.complemento ?? '').trim()
+    };
+
     this.http
       .post(
         'http://localhost:8080/api/usuarios/cadastrar',
-        this.cadastroForm.value,
+        payload,
         { responseType: 'text' }
       )
       .subscribe({
-        next: (resposta) => {
-          this.mensagem = resposta;
+        next: () => {
           this.cadastroForm.reset();
+          this.router.navigate(['/login']);
         },
         error: (err) => {
           this.erro = typeof err.error === 'string'
             ? err.error
-            : 'Erro ao cadastrar usuário.'
+            : 'Erro ao cadastrar usuário.';
         }
       });
   }

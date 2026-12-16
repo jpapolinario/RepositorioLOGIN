@@ -3,8 +3,8 @@
 
   <form [formGroup]="cadastroForm" (ngSubmit)="enviarCadastro()">
     <div class="campo-grupo">
-      <label for="nome">Nome</label>
-      <input id="nome" type="text" formControlName="nome" placeholder="Seu nome" />
+      <label for="nome">Nome *</label>
+      <input id="nome" type="text" formControlName="nome" placeholder="Digite seu nome completo" />
       @if (campoInvalido('nome')) {
       @if (temErro('nome', 'required')) {
       <small class="erro-campo">O nome é obrigatório.</small>
@@ -13,8 +13,8 @@
     </div>
 
     <div class="campo-grupo">
-      <label for="email">E-mail</label>
-      <input id="email" type="email" formControlName="email" placeholder="seu@email.com" />
+      <label for="email">E-mail *</label>
+      <input id="email" type="email" formControlName="email" placeholder="seuemail@exemplo.com" />
       @if (campoInvalido('email')) {
       @if (temErro('email', 'required')) {
       <small class="erro-campo">O e-mail é obrigatório.</small>
@@ -26,7 +26,7 @@
     </div>
 
     <div class="campo-grupo">
-      <label for="senha">Senha</label>
+      <label for="senha">Senha *</label>
       <input id="senha" type="password" formControlName="senha" placeholder="Digite uma senha forte" />
       @if (campoInvalido('senha')) {
       @if (temErro('senha', 'required')) {
@@ -37,6 +37,132 @@
         A senha deve ter no mínimo 8 caracteres, incluindo letra maiúscula,
         letra minúscula, número e caractere especial.
       </small>
+      }
+      }
+    </div>
+
+    <div class="campo-grupo">
+      <label for="dataNascimento">Data de Nascimento *</label>
+      <input id="dataNascimento" type="text" formControlName="dataNascimento" (input)="onDataNascimentoInput($event)"
+        placeholder="DD/MM/AAAA" maxlength="10" />
+      @if (campoInvalido('dataNascimento')) {
+      @if (temErro('dataNascimento', 'required')) {
+      <small class="erro-campo">A data de nascimento é obrigatória.</small>
+      }
+      @if (temErro('dataNascimento', 'pattern')) {
+      <small class="erro-campo">Digite uma data válida no formato DD/MM/AAAA.</small>
+      }
+      }
+    </div>
+
+    <div class="campo-grupo">
+      <label for="idade">Idade *</label>
+      <input id="idade" type="text" formControlName="idade" placeholder="Auto" readonly />
+      @if (campoInvalido('idade')) {
+      @if (temErro('idade', 'required')) {
+      <small class="erro-campo">Informe uma data de nascimento válida para calcular a idade.</small>
+      }
+      }
+    </div>
+
+    <div class="campo-grupo">
+      <label for="cpf">CPF *</label>
+      <input id="cpf" type="text" formControlName="cpf" (input)="onCpfInput($event)" placeholder="000.000.000-00"
+        maxlength="14" />
+      @if (campoInvalido('cpf')) {
+      @if (temErro('cpf', 'required')) {
+      <small class="erro-campo">O CPF é obrigatório.</small>
+      }
+      @if (temErro('cpf', 'pattern')) {
+      <small class="erro-campo">Digite um CPF válido no formato 000.000.000-00.</small>
+      }
+      }
+    </div>
+
+    <div class="campo-grupo">
+      <label for="sexo">Sexo *</label>
+      <select id="sexo" formControlName="sexo">
+        <option value="" disabled>Selecione...</option>
+        <option value="Masculino">Masculino</option>
+        <option value="Feminino">Feminino</option>
+        <option value="Outro">Outro</option>
+        <option value="Prefiro não informar">Prefiro não informar</option>
+      </select>
+      @if (campoInvalido('sexo')) {
+      @if (temErro('sexo', 'required')) {
+      <small class="erro-campo">O sexo é obrigatório.</small>
+      }
+      }
+    </div>
+
+    <div class="campo-grupo">
+      <label for="estadoCivil">Estado Civil *</label>
+      <select id="estadoCivil" formControlName="estadoCivil">
+        <option value="" disabled>Selecione...</option>
+        <option value="Solteiro(a)">Solteiro(a)</option>
+        <option value="Casado(a)">Casado(a)</option>
+        <option value="Divorciado(a)">Divorciado(a)</option>
+        <option value="Viúvo(a)">Viúvo(a)</option>
+        <option value="União estável">União estável</option>
+      </select>
+      @if (campoInvalido('estadoCivil')) {
+      @if (temErro('estadoCivil', 'required')) {
+      <small class="erro-campo">O estado civil é obrigatório.</small>
+      }
+      }
+    </div>
+
+    <div class="campo-grupo">
+      <label for="cep">CEP *</label>
+      <input id="cep" type="text" formControlName="cep" (input)="onCepInput($event)" placeholder="00000-000"
+        maxlength="9" />
+      @if (campoInvalido('cep')) {
+      @if (temErro('cep', 'required')) {
+      <small class="erro-campo">O CEP é obrigatório.</small>
+      }
+      @if (temErro('cep', 'pattern')) {
+      <small class="erro-campo">Digite um CEP válido no formato 00000-000.</small>
+      }
+      }
+    </div>
+
+    <div class="campo-grupo">
+      <label for="cidade">Cidade *</label>
+      <input id="cidade" type="text" formControlName="cidade" placeholder="Ex: Goiânia" />
+      @if (campoInvalido('cidade')) {
+      @if (temErro('cidade', 'required')) {
+      <small class="erro-campo">A cidade é obrigatória.</small>
+      }
+      }
+    </div>
+
+    <div class="campo-grupo">
+      <label for="estado">Estado *</label>
+      <input id="estado" type="text" formControlName="estado" placeholder="Ex: Goiás" />
+      @if (campoInvalido('estado')) {
+      @if (temErro('estado', 'required')) {
+      <small class="erro-campo">O estado é obrigatório.</small>
+      }
+      }
+    </div>
+
+    <div class="campo-grupo">
+      <label for="endereco">Endereço *</label>
+      <input id="endereco" type="text" formControlName="endereco" placeholder="Rua, número, bairro" />
+      @if (campoInvalido('endereco')) {
+      @if (temErro('endereco', 'required')) {
+      <small class="erro-campo">O endereço é obrigatório.</small>
+      }
+      }
+    </div>
+
+    <div class="campo-grupo">
+      <label for="complemento">Complemento *</label>
+      <input id="complemento" type="text" formControlName="complemento"
+        placeholder="Apto, bloco, casa... (ou 'Nenhum')" />
+      @if (campoInvalido('complemento')) {
+      @if (temErro('complemento', 'required')) {
+      <small class="erro-campo">O complemento é obrigatório.</small>
       }
       }
     </div>
