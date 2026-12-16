@@ -1,17 +1,58 @@
-<form [formGroup]="cadastroForm">
-  <div>
-    <label for="nome">Nome:</label>
-    <input id="nome" type="text" formControlName="nome" />
-  </div>
+<div class="cadastro-container">
+  <h2>Cadastro de Usuário</h2>
 
-  <div>
-    <label for="email">E-mail:</label>
-    <input id="email" type="email" formControlName="email" />
-  </div>
+  <form [formGroup]="cadastroForm" (ngSubmit)="enviarCadastro()">
+    <div class="campo-grupo">
+      <label for="nome">Nome</label>
+      <input id="nome" type="text" formControlName="nome" placeholder="Seu nome" />
+      @if (campoInvalido('nome')) {
+      @if (temErro('nome', 'required')) {
+      <small class="erro-campo">O nome é obrigatório.</small>
+      }
+      }
+    </div>
 
-  <div>
-    <label for="senha">Senha:</label>
-    <input id="senha" type="password" formControlName="senha" />
+    <div class="campo-grupo">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" formControlName="email" placeholder="seu@email.com" />
+      @if (campoInvalido('email')) {
+      @if (temErro('email', 'required')) {
+      <small class="erro-campo">O e-mail é obrigatório.</small>
+      }
+      @if (temErro('email', 'email')) {
+      <small class="erro-campo">Digite um e-mail válido.</small>
+      }
+      }
+    </div>
+
+    <div class="campo-grupo">
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" formControlName="senha" placeholder="Digite uma senha forte" />
+      @if (campoInvalido('senha')) {
+      @if (temErro('senha', 'required')) {
+      <small class="erro-campo">A senha é obrigatória.</small>
+      }
+      @if (temErro('senha', 'pattern')) {
+      <small class="erro-campo">
+        A senha deve ter no mínimo 8 caracteres, incluindo letra maiúscula,
+        letra minúscula, número e caractere especial.
+      </small>
+      }
+      }
+    </div>
+
+    <button type="submit" class="btn-cadastrar">Cadastrar</button>
+  </form>
+
+  @if (mensagem) {
+  <p class="mensagem-sucesso">{{ mensagem }}</p>
+  }
+
+  @if (erro) {
+  <p class="mensagem-erro">{{ erro }}</p>
+  }
+
+  <div class="links-navegacao">
+    <a routerLink="/login">Ir para Login</a>
   </div>
-  <button type="submit">Cadastrar</button>
-</form>
+</div>

@@ -1,0 +1,87 @@
+.cadastro-container {
+  max-width: 420px;
+  margin: 50px auto;
+  padding: 24px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-family: sans-serif;
+  background-color: #fff;
+}
+
+.cadastro-container h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.campo-grupo {
+  margin-bottom: 15px;
+}
+
+.campo-grupo label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.campo-grupo input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.campo-grupo input:focus {
+  outline: none;
+  border-color: #333;
+}
+
+.erro-campo {
+  color: #c62828;
+  display: block;
+  margin-top: 4px;
+}
+
+.btn-cadastrar {
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 4px;
+  background-color: #222;
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.btn-cadastrar:hover {
+  background-color: #3a3a3a;
+}
+
+.mensagem-sucesso {
+  color: #2e7d32;
+  margin-top: 12px;
+}
+
+.mensagem-erro {
+  color: #c62828;
+  margin-top: 12px;
+}
+
+.links-navegacao {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.links-navegacao a {
+  color: #1565c0;
+  text-decoration: none;
+}
+
+.links-navegacao a:hover {
+  text-decoration: underline;
+}

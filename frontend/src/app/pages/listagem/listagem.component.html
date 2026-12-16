@@ -1,1 +1,83 @@
-<p>listagem works!</p>
+<div style="max-width: 750px; margin: 40px auto; font-family: sans-serif;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2 style="margin: 0;">Usuários Cadastrados</h2>
+    <div>
+      <button type="button" (click)="carregarUsuarios()" style="padding: 8px 14px; cursor: pointer; margin-right: 8px;">
+        Atualizar
+      </button>
+      <a routerLink="/cadastro">Novo cadastro</a>
+      <button type="button" (click)="sair()" style="padding: 8px 14px; cursor: pointer;">
+        Sair
+      </button>
+    </div>
+  </div>
+
+  <p *ngIf="carregando">Carregando usuários...</p>
+
+  <p *ngIf="!carregando && erro" style="color: red;">
+    {{ erro }}
+  </p>
+
+  <p *ngIf="mensagem" style="color: green;">
+    {{ mensagem }}
+  </p>
+
+  <div *ngIf="usuarioEditandoId !== null"
+    style="border: 1px solid #ccc; padding: 16px; margin-bottom: 20px; border-radius: 6px;">
+    <h3 style="margin-top: 0;">Editando Usuário #{{ usuarioEditandoId }}</h3>
+
+    <div style="margin-bottom: 10px;">
+      <label for="editNome">Nome:</label><br>
+      <input id="editNome" type="text" [(ngModel)]="editForm.nome" style="width: 100%; padding: 8px;">
+    </div>
+
+    <div style="margin-bottom: 10px;">
+      <label for="editEmail">E-mail:</label><br>
+      <input id="editEmail" type="email" [(ngModel)]="editForm.email" style="width: 100%; padding: 8px;">
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <label for="editSenha">Nova senha (opcional):</label><br>
+      <input id="editSenha" type="password" [(ngModel)]="editForm.senha" style="width: 100%; padding: 8px;">
+    </div>
+
+    <button type="button" (click)="salvarEdicao()" style="padding: 8px 14px; cursor: pointer; margin-right: 8px;">
+      Salvar alterações
+    </button>
+    <button type="button" (click)="cancelarEdicao()" style="padding: 8px 14px; cursor: pointer;">
+      Cancelar
+    </button>
+  </div>
+
+  <p *ngIf="!carregando && !erro && usuarios.length === 0">
+    Nenhum usuário encontrado.
+  </p>
+
+  <table *ngIf="!carregando && !erro && usuarios.length > 0" border="1" cellpadding="8" cellspacing="0"
+    style="width: 100%; border-collapse: collapse; text-align: left;">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>E-mail</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let usuario of usuarios">
+        <td>{{ usuario.id }}</td>
+        <td>{{ usuario.nome }}</td>
+        <td>{{ usuario.email }}</td>
+        <td>
+          <button type="button" (click)="iniciarEdicao(usuario)"
+            style="padding: 6px 12px; cursor: pointer; margin-right: 6px;">
+            Editar
+          </button>
+          <button type="button" (click)="excluirUsuario(usuario.id)" style="padding: 6px 12px; cursor: pointer;">
+            Excluir
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
