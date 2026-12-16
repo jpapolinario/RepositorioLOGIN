@@ -1,4 +1,3 @@
-
 CREATE TABLE usuarios (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(256) NOT NULL,
@@ -16,6 +15,12 @@ CREATE TABLE usuarios (
     email VARCHAR(256) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL
 );
+
+
+
+
+
+
 
 CREATE TABLE tipo_pessoa (
     id SERIAL PRIMARY KEY,

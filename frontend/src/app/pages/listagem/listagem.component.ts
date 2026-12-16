@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterModule } from '@angular/router';
@@ -13,7 +12,7 @@ export interface UsuarioItem {
 @Component({
   selector: 'app-listagem',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [FormsModule, RouterModule],
   templateUrl: './listagem.component.html',
   styleUrl: './listagem.component.css'
 })
@@ -109,6 +108,7 @@ export class ListagemComponent implements OnInit {
 
   excluirUsuario(id: number): void {
     this.erro = '';
+    this.mensagem = '';
 
     this.http
       .delete(`http://localhost:8080/api/usuarios/${id}`, { responseType: 'text' })

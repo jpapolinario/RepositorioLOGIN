@@ -5,25 +5,27 @@
       <button type="button" (click)="carregarUsuarios()" style="padding: 8px 14px; cursor: pointer; margin-right: 8px;">
         Atualizar
       </button>
-      <a routerLink="/cadastro">Novo cadastro</a>
+      <a routerLink="/cadastro" style="margin-right: 12px;">Novo cadastro</a>
       <button type="button" (click)="sair()" style="padding: 8px 14px; cursor: pointer;">
         Sair
       </button>
     </div>
   </div>
 
-  <p *ngIf="carregando">Carregando usuários...</p>
-
-  <p *ngIf="!carregando && erro" style="color: red;">
+  @if (!carregando && erro) {
+  <p style="color: red;">
     {{ erro }}
   </p>
+  }
 
-  <p *ngIf="mensagem" style="color: green;">
+  @if (mensagem) {
+  <p style="color: green;">
     {{ mensagem }}
   </p>
+  }
 
-  <div *ngIf="usuarioEditandoId !== null"
-    style="border: 1px solid #ccc; padding: 16px; margin-bottom: 20px; border-radius: 6px;">
+  @if (usuarioEditandoId !== null) {
+  <div style="border: 1px solid #ccc; padding: 16px; margin-bottom: 20px; border-radius: 6px;">
     <h3 style="margin-top: 0;">Editando Usuário #{{ usuarioEditandoId }}</h3>
 
     <div style="margin-bottom: 10px;">
@@ -48,13 +50,14 @@
       Cancelar
     </button>
   </div>
+  }
 
-  <p *ngIf="!carregando && !erro && usuarios.length === 0">
-    Nenhum usuário encontrado.
-  </p>
-
-  <table *ngIf="!carregando && !erro && usuarios.length > 0" border="1" cellpadding="8" cellspacing="0"
-    style="width: 100%; border-collapse: collapse; text-align: left;">
+  @if (carregando) {
+  <p>Carregando usuários...</p>
+  } @else if (usuarios.length === 0) {
+  <p>Nenhum usuário encontrado.</p>
+  } @else {
+  <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse; text-align: left;">
     <thead>
       <tr>
         <th>ID</th>
@@ -64,7 +67,8 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let usuario of usuarios">
+      @for (usuario of usuarios; track usuario.id) {
+      <tr>
         <td>{{ usuario.id }}</td>
         <td>{{ usuario.nome }}</td>
         <td>{{ usuario.email }}</td>
@@ -78,6 +82,8 @@
           </button>
         </td>
       </tr>
+      }
     </tbody>
   </table>
+  }
 </div>
