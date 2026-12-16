@@ -1,5 +1,7 @@
 package com.desafio.backend.controller;
 
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.desafio.backend.dto.LoginRequest;
+import com.desafio.backend.dto.UsuarioAtualizacaoDTO;
 import com.desafio.backend.dto.UsuarioCadastroDTO;
 import com.desafio.backend.dto.UsuarioResponseDTO;
 import com.desafio.backend.model.Usuario;
@@ -38,18 +41,49 @@ public class UsuarioController {
         this.passwordEncoder = passwordEncoder;
     }
 
+    private String apenasDigitos(String valor) {
+        if (valor == null) {
+            return null;
+        }
+        return valor.replaceAll("\\D", "");
+    }
+
+    private int calcularIdade(LocalDate dataNascimento) {
+        return Period.between(dataNascimento, LocalDate.now()).getYears();
+    }
+
     @PostMapping("/cadastrar")
     public ResponseEntity<Object> cadastrarUsuario(@Valid @RequestBody UsuarioCadastroDTO dto) {
         if (usuarioRepository.existsByEmail(dto.getEmail())) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("E-mail já cadastrado.");
         }
 
+        String cpfLimpo = apenasDigitos(dto.getCpf());
+        if (cpfLimpo == null || cpfLimpo.length() != 11) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CPF inválido.");
+        }
+
+        String cepLimpo = apenasDigitos(dto.getCep());
+        if (cepLimpo == null || cepLimpo.length() != 8) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CEP inválido.");
+        }
+
         String senhaCriptografada = passwordEncoder.encode(dto.getSenha());
 
         Usuario novoUsuario = new Usuario();
-        novoUsuario.setNome(dto.getNome());
-        novoUsuario.setEmail(dto.getEmail());
+        novoUsuario.setNome(dto.getNome().trim());
+        novoUsuario.setEmail(dto.getEmail().trim());
         novoUsuario.setSenha(senhaCriptografada);
+        novoUsuario.setDataNascimento(dto.getDataNascimento());
+        novoUsuario.setIdade(calcularIdade(dto.getDataNascimento()));
+        novoUsuario.setCpf(cpfLimpo);
+        novoUsuario.setSexo(dto.getSexo().trim());
+        novoUsuario.setEstadoCivil(dto.getEstadoCivil().trim());
+        novoUsuario.setCep(cepLimpo);
+        novoUsuario.setCidade(dto.getCidade().trim());
+        novoUsuario.setEstado(dto.getEstado().trim());
+        novoUsuario.setEndereco(dto.getEndereco().trim());
+        novoUsuario.setComplemento(dto.getComplemento().trim());
 
         usuarioRepository.save(novoUsuario);
 
@@ -102,7 +136,7 @@ public class UsuarioController {
     @PutMapping("/{id}")
     public ResponseEntity<Object> atualizarUsuario(
             @PathVariable Integer id,
-            @RequestBody UsuarioCadastroDTO dto) {
+            @RequestBody UsuarioAtualizacaoDTO dto) {
         if (id == null) {
             return ResponseEntity.badRequest().body("ID inválido.");
         }
@@ -114,16 +148,61 @@ public class UsuarioController {
 
         Usuario usuario = usuarioOpt.get();
 
-        if (dto.getNome() != null) {
-            usuario.setNome(dto.getNome());
+        if (dto.getNomeCompleto() != null && !dto.getNomeCompleto().isBlank()) {
+            usuario.setNome(dto.getNomeCompleto().trim());
         }
 
-        if (dto.getEmail() != null) {
-            usuario.setEmail(dto.getEmail());
+        if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
+            usuario.setEmail(dto.getEmail().trim());
         }
 
         if (dto.getSenha() != null && !dto.getSenha().isBlank()) {
             usuario.setSenha(passwordEncoder.encode(dto.getSenha()));
+        }
+
+        if (dto.getDataNascimento() != null) {
+            usuario.setDataNascimento(dto.getDataNascimento());
+            usuario.setIdade(calcularIdade(dto.getDataNascimento()));
+        }
+
+        if (dto.getCpf() != null && !dto.getCpf().isBlank()) {
+            String cpfLimpo = apenasDigitos(dto.getCpf());
+            if (cpfLimpo.length() != 11) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CPF inválido.");
+            }
+            usuario.setCpf(cpfLimpo);
+        }
+
+        if (dto.getSexo() != null && !dto.getSexo().isBlank()) {
+            usuario.setSexo(dto.getSexo().trim());
+        }
+
+        if (dto.getEstadoCivil() != null && !dto.getEstadoCivil().isBlank()) {
+            usuario.setEstadoCivil(dto.getEstadoCivil().trim());
+        }
+
+        if (dto.getCep() != null && !dto.getCep().isBlank()) {
+            String cepLimpo = apenasDigitos(dto.getCep());
+            if (cepLimpo.length() != 8) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CEP inválido.");
+            }
+            usuario.setCep(cepLimpo);
+        }
+
+        if (dto.getCidade() != null && !dto.getCidade().isBlank()) {
+            usuario.setCidade(dto.getCidade().trim());
+        }
+
+        if (dto.getEstado() != null && !dto.getEstado().isBlank()) {
+            usuario.setEstado(dto.getEstado().trim());
+        }
+
+        if (dto.getEndereco() != null && !dto.getEndereco().isBlank()) {
+            usuario.setEndereco(dto.getEndereco().trim());
+        }
+
+        if (dto.getComplemento() != null && !dto.getComplemento().isBlank()) {
+            usuario.setComplemento(dto.getComplemento().trim());
         }
 
         Usuario usuarioAtualizado = usuarioRepository.save(Objects.requireNonNull(usuario));

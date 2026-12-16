@@ -1,6 +1,7 @@
 package com.desafio.backend.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "usuarios")
@@ -10,51 +11,49 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(nullable = false, length = 256)
-    private String nome;
+    @Column(name = "nome_completo", nullable = false)
+    private String nomeCompleto;
 
-    @Column(name = "data_nascimento", length = 10)
-    private String dataNascimento;
-
-    private Integer idade;
-
-    @Column(unique = true, length = 14)
-    private String cpf;
-
-    @Column(length = 20)
-    private String sexo;
-
-    @Column(name = "estado_civil", length = 50)
-    private String estadoCivil;
-
-    @Column(length = 256)
-    private String conjuge;
-
-    @Column(length = 256)
-    private String endereco;
-
-    @Column(length = 9)
-    private String cep;
-
-    @Column(length = 100)
-    private String cidade;
-
-    @Column(length = 50)
-    private String estado;
-
-    @Column(length = 256)
-    private String complemento;
-
-    @Column(nullable = false, unique = true, length = 256)
+    @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = false, length = 255)
+    @Column(nullable = false)
     private String senha;
+
+    @Column(name = "data_nascimento", nullable = false)
+    private LocalDate dataNascimento;
+
+    @Column(nullable = false)
+    private Integer idade;
+
+    @Column(nullable = false, unique = true, length = 11)
+    private String cpf;
+
+    @Column(nullable = false)
+    private String sexo;
+
+    @Column(name = "estado_civil", nullable = false)
+    private String estadoCivil;
+
+    @Column(nullable = false, length = 8)
+    private String cep;
+
+    @Column(nullable = false)
+    private String cidade;
+
+    @Column(nullable = false)
+    private String estado;
+
+    @Column(nullable = false)
+    private String endereco;
+
+    @Column(nullable = false)
+    private String complemento;
 
     public Usuario() {
     }
 
-    // Getters e Setters
+    // Getters e Setters para todos os campos
     public Integer getId() {
         return id;
     }
@@ -64,18 +63,34 @@ public class Usuario {
     }
 
     public String getNome() {
-        return nome;
+        return nomeCompleto;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
+    public void setNome(String nomeCompleto) {
+        this.nomeCompleto = nomeCompleto;
     }
 
-    public String getDataNascimento() {
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getSenha() {
+        return senha;
+    }
+
+    public void setSenha(String senha) {
+        this.senha = senha;
+    }
+
+    public LocalDate getDataNascimento() {
         return dataNascimento;
     }
 
-    public void setDataNascimento(String dataNascimento) {
+    public void setDataNascimento(LocalDate dataNascimento) {
         this.dataNascimento = dataNascimento;
     }
 
@@ -111,22 +126,6 @@ public class Usuario {
         this.estadoCivil = estadoCivil;
     }
 
-    public String getConjuge() {
-        return conjuge;
-    }
-
-    public void setConjuge(String conjuge) {
-        this.conjuge = conjuge;
-    }
-
-    public String getEndereco() {
-        return endereco;
-    }
-
-    public void setEndereco(String endereco) {
-        this.endereco = endereco;
-    }
-
     public String getCep() {
         return cep;
     }
@@ -151,27 +150,19 @@ public class Usuario {
         this.estado = estado;
     }
 
+    public String getEndereco() {
+        return endereco;
+    }
+
+    public void setEndereco(String endereco) {
+        this.endereco = endereco;
+    }
+
     public String getComplemento() {
         return complemento;
     }
 
     public void setComplemento(String complemento) {
         this.complemento = complemento;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getSenha() {
-        return senha;
-    }
-
-    public void setSenha(String senha) {
-        this.senha = senha;
     }
 }
