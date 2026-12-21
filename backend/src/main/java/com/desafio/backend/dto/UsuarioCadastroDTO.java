@@ -50,6 +50,8 @@ public class UsuarioCadastroDTO {
     @NotBlank(message = "Complemento é obrigatório.")
     private String complemento;
 
+    private String conjuge;
+
     // Getters e Setters
     public String getNome() {
         return nome;
@@ -154,4 +156,13 @@ public class UsuarioCadastroDTO {
     public void setComplemento(String complemento) {
         this.complemento = complemento;
     }
+
+    public String getConjuge() {
+        return conjuge;
+    }
+
+    public void setConjuge(String conjuge) {
+        this.conjuge = conjuge;
+    }
+
 }

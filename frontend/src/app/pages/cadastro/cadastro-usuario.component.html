@@ -85,8 +85,6 @@
         <option value="" disabled>Selecione...</option>
         <option value="Masculino">Masculino</option>
         <option value="Feminino">Feminino</option>
-        <option value="Outro">Outro</option>
-        <option value="Prefiro não informar">Prefiro não informar</option>
       </select>
       @if (campoInvalido('sexo')) {
       @if (temErro('sexo', 'required')) {
@@ -103,7 +101,6 @@
         <option value="Casado(a)">Casado(a)</option>
         <option value="Divorciado(a)">Divorciado(a)</option>
         <option value="Viúvo(a)">Viúvo(a)</option>
-        <option value="União estável">União estável</option>
       </select>
       @if (campoInvalido('estadoCivil')) {
       @if (temErro('estadoCivil', 'required')) {
@@ -111,6 +108,18 @@
       }
       }
     </div>
+
+    @if (ehCasado) {
+    <div class="campo-grupo">
+      <label for="conjuge">Nome do(a) cônjuge *</label>
+      <input id="conjuge" type="text" formControlName="conjuge" placeholder="Digite o nome completo do(a) cônjuge" />
+      @if (campoInvalido('conjuge')) {
+      @if (temErro('conjuge', 'required')) {
+      <small class="erro-campo">O nome do(a) cônjuge é obrigatório para casados.</small>
+      }
+      }
+    </div>
+    }
 
     <div class="campo-grupo">
       <label for="cep">CEP *</label>
@@ -148,13 +157,39 @@
 
     <div class="campo-grupo">
       <label for="endereco">Endereço *</label>
-      <input id="endereco" type="text" formControlName="endereco" placeholder="Rua, número, bairro" />
+      <input id="endereco" type="text" formControlName="endereco" placeholder="Rua, avenida, bairro" />
       @if (campoInvalido('endereco')) {
       @if (temErro('endereco', 'required')) {
       <small class="erro-campo">O endereço é obrigatório.</small>
       }
       }
     </div>
+
+    <div class="campo-grupo">
+      <label for="temNumero">A casa tem número? *</label>
+      <select id="temNumero" formControlName="temNumero">
+        <option value="" disabled>Selecione...</option>
+        <option value="Sim">Sim</option>
+        <option value="Não">Não</option>
+      </select>
+      @if (campoInvalido('temNumero')) {
+      @if (temErro('temNumero', 'required')) {
+      <small class="erro-campo">Informe se a casa tem número.</small>
+      }
+      }
+    </div>
+
+    @if (casaTemNumero) {
+    <div class="campo-grupo">
+      <label for="numeroCasa">Número da casa *</label>
+      <input id="numeroCasa" type="text" formControlName="numeroCasa" placeholder="Ex: 120" />
+      @if (campoInvalido('numeroCasa')) {
+      @if (temErro('numeroCasa', 'required')) {
+      <small class="erro-campo">O número da casa é obrigatório quando há número.</small>
+      }
+      }
+    </div>
+    }
 
     <div class="campo-grupo">
       <label for="complemento">Complemento *</label>

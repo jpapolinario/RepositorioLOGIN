@@ -18,6 +18,7 @@ public class UsuarioResponseDTO {
     private String estado;
     private String endereco;
     private String complemento;
+    private String conjuge;
 
     public UsuarioResponseDTO() {
     }
@@ -31,6 +32,7 @@ public class UsuarioResponseDTO {
             String cpf,
             String sexo,
             String estadoCivil,
+            String conjuge,
             String cep,
             String cidade,
             String estado,
@@ -44,6 +46,7 @@ public class UsuarioResponseDTO {
         this.cpf = cpf;
         this.sexo = sexo;
         this.estadoCivil = estadoCivil;
+        this.conjuge = conjuge;
         this.cep = cep;
         this.cidade = cidade;
         this.estado = estado;
@@ -60,6 +63,7 @@ public class UsuarioResponseDTO {
         this.cpf = usuario.getCpf();
         this.sexo = usuario.getSexo();
         this.estadoCivil = usuario.getEstadoCivil();
+        this.conjuge = usuario.getConjuge();
         this.cep = usuario.getCep();
         this.cidade = usuario.getCidade();
         this.estado = usuario.getEstado();
@@ -170,4 +174,13 @@ public class UsuarioResponseDTO {
     public void setComplemento(String complemento) {
         this.complemento = complemento;
     }
+
+    public String getConjuge() {
+        return conjuge;
+    }
+
+    public void setConjuge(String conjuge) {
+        this.conjuge = conjuge;
+    }
+
 }

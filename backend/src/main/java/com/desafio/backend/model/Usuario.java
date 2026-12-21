@@ -50,6 +50,9 @@ public class Usuario {
     @Column(nullable = false)
     private String complemento;
 
+    @Column
+    private String conjuge;
+
     public Usuario() {
     }
 
@@ -165,4 +168,13 @@ public class Usuario {
     public void setComplemento(String complemento) {
         this.complemento = complemento;
     }
+
+    public String getConjuge() {
+        return conjuge;
+    }
+
+    public void setConjuge(String conjuge) {
+        this.conjuge = conjuge;
+    }
+
 }

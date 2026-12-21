@@ -12,10 +12,13 @@ type CampoCadastro =
   | 'cpf'
   | 'sexo'
   | 'estadoCivil'
+  | 'conjuge'
   | 'cep'
   | 'cidade'
   | 'estado'
   | 'endereco'
+  | 'temNumero'
+  | 'numeroCasa'
   | 'complemento';
 
 @Component({
@@ -45,10 +48,13 @@ export class CadastroComponent implements OnInit {
     cpf: ['', [Validators.required, Validators.pattern(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/)]],
     sexo: ['', [Validators.required]],
     estadoCivil: ['', [Validators.required]],
+    conjuge: [''],
     cep: ['', [Validators.required, Validators.pattern(/^\d{5}-\d{3}$/)]],
     cidade: ['', [Validators.required]],
     estado: ['', [Validators.required]],
     endereco: ['', [Validators.required]],
+    temNumero: ['', [Validators.required]],
+    numeroCasa: [''],
     complemento: ['', [Validators.required]]
   });
 
@@ -56,6 +62,51 @@ export class CadastroComponent implements OnInit {
     this.cadastroForm.get('dataNascimento')?.valueChanges.subscribe((valor) => {
       this.atualizarIdadeAutomatica(valor ?? '');
     });
+
+    this.cadastroForm.get('estadoCivil')?.valueChanges.subscribe((estadoCivil) => {
+      this.atualizarRegraConjuge(estadoCivil ?? '');
+    });
+
+    this.cadastroForm.get('temNumero')?.valueChanges.subscribe((temNumero) => {
+      this.atualizarRegraNumeroCasa(temNumero ?? '');
+    });
+  }
+
+  get ehCasado(): boolean {
+    const valor = (this.cadastroForm.get('estadoCivil')?.value ?? '').toLowerCase();
+    return valor.includes('casad');
+  }
+
+  get casaTemNumero(): boolean {
+    return this.cadastroForm.get('temNumero')?.value === 'Sim';
+  }
+
+  private atualizarRegraConjuge(estadoCivil: string): void {
+    const conjugeCtrl = this.cadastroForm.get('conjuge');
+    if (!conjugeCtrl) return;
+
+    if (estadoCivil.toLowerCase().includes('casad')) {
+      conjugeCtrl.setValidators([Validators.required]);
+    } else {
+      conjugeCtrl.clearValidators();
+      conjugeCtrl.setValue('', { emitEvent: false });
+      conjugeCtrl.markAsUntouched();
+    }
+    conjugeCtrl.updateValueAndValidity({ emitEvent: false });
+  }
+
+  private atualizarRegraNumeroCasa(temNumero: string): void {
+    const numeroCtrl = this.cadastroForm.get('numeroCasa');
+    if (!numeroCtrl) return;
+
+    if (temNumero === 'Sim') {
+      numeroCtrl.setValidators([Validators.required]);
+    } else {
+      numeroCtrl.clearValidators();
+      numeroCtrl.setValue('', { emitEvent: false });
+      numeroCtrl.markAsUntouched();
+    }
+    numeroCtrl.updateValueAndValidity({ emitEvent: false });
   }
 
   private apenasDigitos(valor: string): string {
@@ -146,7 +197,7 @@ export class CadastroComponent implements OnInit {
 
   campoInvalido(nomeCampo: CampoCadastro): boolean {
     const campo = this.cadastroForm.get(nomeCampo);
-    return !!(campo && campo.invalid && (campo.touched || campo.dirty));
+    return !!(campo && campo.invalid && campo.touched);
   }
 
   temErro(nomeCampo: CampoCadastro, tipoErro: string): boolean {
@@ -163,6 +214,10 @@ export class CadastroComponent implements OnInit {
     }
 
     const raw = this.cadastroForm.getRawValue();
+    const temNumero = raw.temNumero === 'Sim';
+    const enderecoFinal = temNumero && (raw.numeroCasa ?? '').trim()
+      ? `${(raw.endereco ?? '').trim()}, nº ${(raw.numeroCasa ?? '').trim()}`
+      : (raw.endereco ?? '').trim();
 
     const payload = {
       nome: (raw.nome ?? '').trim(),
@@ -173,10 +228,11 @@ export class CadastroComponent implements OnInit {
       cpf: this.apenasDigitos(raw.cpf ?? ''),
       sexo: (raw.sexo ?? '').trim(),
       estadoCivil: (raw.estadoCivil ?? '').trim(),
+      conjuge: this.ehCasado ? (raw.conjuge ?? '').trim() : null,
       cep: this.apenasDigitos(raw.cep ?? ''),
       cidade: (raw.cidade ?? '').trim(),
       estado: (raw.estado ?? '').trim(),
-      endereco: (raw.endereco ?? '').trim(),
+      endereco: enderecoFinal,
       complemento: (raw.complemento ?? '').trim()
     };
 

@@ -79,6 +79,12 @@ public class UsuarioController {
         novoUsuario.setCpf(cpfLimpo);
         novoUsuario.setSexo(dto.getSexo().trim());
         novoUsuario.setEstadoCivil(dto.getEstadoCivil().trim());
+        boolean ehCasado = dto.getEstadoCivil().trim().toLowerCase().contains("casad");
+        if (ehCasado && (dto.getConjuge() == null || dto.getConjuge().isBlank())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Nome do(a) cônjuge é obrigatório para casados.");
+        }
+        novoUsuario.setConjuge(ehCasado ? dto.getConjuge().trim() : null);
+
         novoUsuario.setCep(cepLimpo);
         novoUsuario.setCidade(dto.getCidade().trim());
         novoUsuario.setEstado(dto.getEstado().trim());
@@ -179,6 +185,13 @@ public class UsuarioController {
 
         if (dto.getEstadoCivil() != null && !dto.getEstadoCivil().isBlank()) {
             usuario.setEstadoCivil(dto.getEstadoCivil().trim());
+            if (!dto.getEstadoCivil().trim().toLowerCase().contains("casad")) {
+                usuario.setConjuge(null);
+            }
+        }
+
+        if (dto.getConjuge() != null) {
+            usuario.setConjuge(dto.getConjuge().isBlank() ? null : dto.getConjuge().trim());
         }
 
         if (dto.getCep() != null && !dto.getCep().isBlank()) {

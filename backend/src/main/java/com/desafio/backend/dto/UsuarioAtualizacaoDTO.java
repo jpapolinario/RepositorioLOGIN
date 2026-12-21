@@ -17,6 +17,7 @@ public class UsuarioAtualizacaoDTO {
     private String estado;
     private String endereco;
     private String complemento;
+    private String conjuge;
 
     // Getters e Setters
     public String getNomeCompleto() {
@@ -122,4 +123,13 @@ public class UsuarioAtualizacaoDTO {
     public void setComplemento(String complemento) {
         this.complemento = complemento;
     }
+
+    public String getConjuge() {
+        return conjuge;
+    }
+
+    public void setConjuge(String conjuge) {
+        this.conjuge = conjuge;
+    }
+
 }
