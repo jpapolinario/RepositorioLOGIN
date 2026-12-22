@@ -4,7 +4,8 @@
   <form [formGroup]="cadastroForm" (ngSubmit)="enviarCadastro()">
     <div class="campo-grupo">
       <label for="nome">Nome *</label>
-      <input id="nome" type="text" formControlName="nome" placeholder="Digite seu nome completo" />
+      <input id="nome" type="text" formControlName="nome" (input)="onLetrasInput('nome', $event)"
+        placeholder="Digite seu nome completo" />
       @if (campoInvalido('nome')) {
       @if (temErro('nome', 'required')) {
       <small class="erro-campo">O nome é obrigatório.</small>
@@ -112,7 +113,8 @@
     @if (ehCasado) {
     <div class="campo-grupo">
       <label for="conjuge">Nome do(a) cônjuge *</label>
-      <input id="conjuge" type="text" formControlName="conjuge" placeholder="Digite o nome completo do(a) cônjuge" />
+      <input id="conjuge" type="text" formControlName="conjuge" (input)="onLetrasInput('conjuge', $event)"
+        placeholder="Digite o nome completo do(a) cônjuge" />
       @if (campoInvalido('conjuge')) {
       @if (temErro('conjuge', 'required')) {
       <small class="erro-campo">O nome do(a) cônjuge é obrigatório para casados.</small>
@@ -137,7 +139,8 @@
 
     <div class="campo-grupo">
       <label for="cidade">Cidade *</label>
-      <input id="cidade" type="text" formControlName="cidade" placeholder="Ex: Goiânia" />
+      <input id="cidade" type="text" formControlName="cidade" (input)="onLetrasInput('cidade', $event)"
+        placeholder="Ex: Goiânia" />
       @if (campoInvalido('cidade')) {
       @if (temErro('cidade', 'required')) {
       <small class="erro-campo">A cidade é obrigatória.</small>
@@ -147,7 +150,8 @@
 
     <div class="campo-grupo">
       <label for="estado">Estado *</label>
-      <input id="estado" type="text" formControlName="estado" placeholder="Ex: Goiás" />
+      <input id="estado" type="text" formControlName="estado" (input)="onLetrasInput('estado', $event)"
+        placeholder="Ex: Goiás" />
       @if (campoInvalido('estado')) {
       @if (temErro('estado', 'required')) {
       <small class="erro-campo">O estado é obrigatório.</small>

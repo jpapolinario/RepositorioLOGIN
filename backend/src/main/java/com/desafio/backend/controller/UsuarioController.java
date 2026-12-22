@@ -33,6 +33,8 @@ import jakarta.validation.Valid;
 @CrossOrigin(origins = "http://localhost:4200")
 public class UsuarioController {
 
+    private static final int IDADE_MAXIMA = 130;
+
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -52,23 +54,82 @@ public class UsuarioController {
         return Period.between(dataNascimento, LocalDate.now()).getYears();
     }
 
+    private boolean contemApenasLetras(String valor) {
+        return valor != null && valor.trim().matches("^[\\p{L}]+([ '\\-][\\p{L}]+)*$");
+    }
+
+    private boolean emailValido(String email) {
+        return email != null
+                && email.trim().matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    }
+
+    private boolean cepValido(String cepLimpo) {
+        return cepLimpo != null && cepLimpo.matches("\\d{8}") && !cepLimpo.matches("(\\d)\\1{7}");
+    }
+
+    private boolean cpfValido(String cpf) {
+        if (cpf == null || !cpf.matches("\\d{11}") || cpf.matches("(\\d)\\1{10}")) {
+            return false;
+        }
+
+        int soma = 0;
+        for (int i = 0; i < 9; i++) {
+            soma += (cpf.charAt(i) - '0') * (10 - i);
+        }
+        int digito1 = 11 - (soma % 11);
+        if (digito1 >= 10) {
+            digito1 = 0;
+        }
+        if (digito1 != (cpf.charAt(9) - '0')) {
+            return false;
+        }
+
+        soma = 0;
+        for (int i = 0; i < 10; i++) {
+            soma += (cpf.charAt(i) - '0') * (11 - i);
+        }
+        int digito2 = 11 - (soma % 11);
+        if (digito2 >= 10) {
+            digito2 = 0;
+        }
+        return digito2 == (cpf.charAt(10) - '0');
+    }
+
     @PostMapping("/cadastrar")
     public ResponseEntity<Object> cadastrarUsuario(@Valid @RequestBody UsuarioCadastroDTO dto) {
-        if (usuarioRepository.existsByEmail(dto.getEmail())) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("E-mail já cadastrado.");
+        String emailLimpo = dto.getEmail().trim();
+        if (!emailValido(emailLimpo)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("E-mail inválido.");
+        }
+
+        if (usuarioRepository.existsByEmail(emailLimpo)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("E-mail já cadastrado.");
         }
 
         String cpfLimpo = apenasDigitos(dto.getCpf());
-        if (cpfLimpo == null || cpfLimpo.length() != 11) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CPF inválido. Digite os 11 números.");
+        if (!cpfValido(cpfLimpo)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CPF inválido.");
         }
 
         if (usuarioRepository.existsByCpf(cpfLimpo)) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("CPF já cadastrado.");
         }
 
-        if (usuarioRepository.existsByEmail(dto.getEmail().trim())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("E-mail já cadastrado.");
+        if (dto.getDataNascimento().isAfter(LocalDate.now())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("A data de nascimento deve estar no passado.");
+        }
+
+        int idade = calcularIdade(dto.getDataNascimento());
+        if (idade < 0 || idade > IDADE_MAXIMA) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Data de nascimento inválida (idade máxima: 130 anos).");
+        }
+
+        if (!contemApenasLetras(dto.getNome())
+                || !contemApenasLetras(dto.getCidade())
+                || !contemApenasLetras(dto.getEstado())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Nome, cidade e estado devem conter apenas letras.");
         }
 
         boolean temNumero = Boolean.TRUE.equals(dto.getTemNumero());
@@ -77,25 +138,33 @@ public class UsuarioController {
         }
 
         String cepLimpo = apenasDigitos(dto.getCep());
-        if (cepLimpo == null || cepLimpo.length() != 8) {
+        if (!cepValido(cepLimpo)) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CEP inválido.");
+        }
+
+        boolean ehCasado = dto.getEstadoCivil().trim().toLowerCase().contains("casad");
+        if (ehCasado) {
+            if (dto.getConjuge() == null || dto.getConjuge().isBlank()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Nome do(a) cônjuge é obrigatório para casados.");
+            }
+            if (!contemApenasLetras(dto.getConjuge())) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Nome do(a) cônjuge deve conter apenas letras.");
+            }
         }
 
         String senhaCriptografada = passwordEncoder.encode(dto.getSenha());
 
         Usuario novoUsuario = new Usuario();
         novoUsuario.setNome(dto.getNome().trim());
-        novoUsuario.setEmail(dto.getEmail().trim());
+        novoUsuario.setEmail(emailLimpo);
         novoUsuario.setSenha(senhaCriptografada);
         novoUsuario.setDataNascimento(dto.getDataNascimento());
-        novoUsuario.setIdade(calcularIdade(dto.getDataNascimento()));
+        novoUsuario.setIdade(idade);
         novoUsuario.setCpf(cpfLimpo);
         novoUsuario.setSexo(dto.getSexo().trim());
         novoUsuario.setEstadoCivil(dto.getEstadoCivil().trim());
-        boolean ehCasado = dto.getEstadoCivil().trim().toLowerCase().contains("casad");
-        if (ehCasado && (dto.getConjuge() == null || dto.getConjuge().isBlank())) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Nome do(a) cônjuge é obrigatório para casados.");
-        }
         novoUsuario.setConjuge(ehCasado ? dto.getConjuge().trim() : null);
 
         novoUsuario.setCep(cepLimpo);
@@ -170,11 +239,18 @@ public class UsuarioController {
         Usuario usuario = usuarioOpt.get();
 
         if (dto.getNomeCompleto() != null && !dto.getNomeCompleto().isBlank()) {
+            if (!contemApenasLetras(dto.getNomeCompleto())) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Nome deve conter apenas letras.");
+            }
             usuario.setNome(dto.getNomeCompleto().trim());
         }
 
         if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
             String novoEmail = dto.getEmail().trim();
+            if (!emailValido(novoEmail)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("E-mail inválido.");
+            }
             if (!novoEmail.equalsIgnoreCase(usuario.getEmail()) && usuarioRepository.existsByEmail(novoEmail)) {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("E-mail já cadastrado por outro usuário.");
             }
@@ -186,14 +262,23 @@ public class UsuarioController {
         }
 
         if (dto.getDataNascimento() != null) {
+            if (dto.getDataNascimento().isAfter(LocalDate.now())) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("A data de nascimento deve estar no passado.");
+            }
+            int idade = calcularIdade(dto.getDataNascimento());
+            if (idade < 0 || idade > IDADE_MAXIMA) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Data de nascimento inválida (idade máxima: 130 anos).");
+            }
             usuario.setDataNascimento(dto.getDataNascimento());
-            usuario.setIdade(calcularIdade(dto.getDataNascimento()));
+            usuario.setIdade(idade);
         }
 
         if (dto.getCpf() != null && !dto.getCpf().isBlank()) {
             String cpfLimpo = apenasDigitos(dto.getCpf());
-            if (cpfLimpo.length() != 11) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CPF inválido. Digite os 11 números.");
+            if (!cpfValido(cpfLimpo)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CPF inválido.");
             }
             if (!cpfLimpo.equals(usuario.getCpf()) && usuarioRepository.existsByCpf(cpfLimpo)) {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("CPF já cadastrado por outro usuário.");
@@ -213,22 +298,38 @@ public class UsuarioController {
         }
 
         if (dto.getConjuge() != null) {
-            usuario.setConjuge(dto.getConjuge().isBlank() ? null : dto.getConjuge().trim());
+            if (dto.getConjuge().isBlank()) {
+                usuario.setConjuge(null);
+            } else {
+                if (!contemApenasLetras(dto.getConjuge())) {
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                            .body("Nome do(a) cônjuge deve conter apenas letras.");
+                }
+                usuario.setConjuge(dto.getConjuge().trim());
+            }
         }
 
         if (dto.getCep() != null && !dto.getCep().isBlank()) {
             String cepLimpo = apenasDigitos(dto.getCep());
-            if (cepLimpo.length() != 8) {
+            if (!cepValido(cepLimpo)) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CEP inválido.");
             }
             usuario.setCep(cepLimpo);
         }
 
         if (dto.getCidade() != null && !dto.getCidade().isBlank()) {
+            if (!contemApenasLetras(dto.getCidade())) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Cidade deve conter apenas letras.");
+            }
             usuario.setCidade(dto.getCidade().trim());
         }
 
         if (dto.getEstado() != null && !dto.getEstado().isBlank()) {
+            if (!contemApenasLetras(dto.getEstado())) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Estado deve conter apenas letras.");
+            }
             usuario.setEstado(dto.getEstado().trim());
         }
 

@@ -39,9 +39,13 @@ export class CadastroComponent implements OnInit {
   private readonly senhaForteRegex =
     /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{8,}$/;
 
+  private readonly soLetrasRegex = /^[\p{L}]+([ '\-][\p{L}]+)*$/u;
+  private readonly emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+  private readonly idadeMaxima = 130;
+
   cadastroForm = this.fb.group({
-    nome: ['', [Validators.required]],
-    email: ['', [Validators.required, Validators.email]],
+    nome: ['', [Validators.required, Validators.pattern(this.soLetrasRegex)]],
+    email: ['', [Validators.required, Validators.email, Validators.pattern(this.emailRegex)]],
     senha: ['', [Validators.required, Validators.pattern(this.senhaForteRegex)]],
     dataNascimento: ['', [Validators.required, Validators.pattern(/^\d{2}\/\d{2}\/\d{4}$/)]],
     idade: [{ value: '', disabled: true }, [Validators.required]],
@@ -50,8 +54,8 @@ export class CadastroComponent implements OnInit {
     estadoCivil: ['', [Validators.required]],
     conjuge: [''],
     cep: ['', [Validators.required, Validators.pattern(/^\d{5}-\d{3}$/)]],
-    cidade: ['', [Validators.required]],
-    estado: ['', [Validators.required]],
+    cidade: ['', [Validators.required, Validators.pattern(this.soLetrasRegex)]],
+    estado: ['', [Validators.required, Validators.pattern(this.soLetrasRegex)]],
     endereco: ['', [Validators.required]],
     temNumero: ['', [Validators.required]],
     numeroCasa: [''],
@@ -86,7 +90,7 @@ export class CadastroComponent implements OnInit {
     if (!conjugeCtrl) return;
 
     if (estadoCivil.toLowerCase().includes('casad')) {
-      conjugeCtrl.setValidators([Validators.required]);
+      conjugeCtrl.setValidators([Validators.required, Validators.pattern(this.soLetrasRegex)]);
     } else {
       conjugeCtrl.clearValidators();
       conjugeCtrl.setValue('', { emitEvent: false });
@@ -111,6 +115,18 @@ export class CadastroComponent implements OnInit {
 
   private apenasDigitos(valor: string): string {
     return valor.replace(/\D/g, '');
+  }
+
+  private filtrarLetras(valor: string): string {
+    return valor
+      .replace(/[^\p{L} '\-]/gu, '')
+      .replace(/\s{2,}/g, ' ');
+  }
+
+  onLetrasInput(campo: 'nome' | 'conjuge' | 'cidade' | 'estado', event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const filtrado = this.filtrarLetras(input.value);
+    this.cadastroForm.get(campo)?.setValue(filtrado, { emitEvent: false });
   }
 
   onDataNascimentoInput(event: Event): void {
@@ -187,7 +203,12 @@ export class CadastroComponent implements OnInit {
       idade--;
     }
 
-    this.cadastroForm.get('idade')?.setValue(idade >= 0 ? String(idade) : '', { emitEvent: false });
+    if (idade < 0 || idade > this.idadeMaxima) {
+      this.cadastroForm.get('idade')?.setValue('', { emitEvent: false });
+      return;
+    }
+
+    this.cadastroForm.get('idade')?.setValue(String(idade), { emitEvent: false });
   }
 
   private converterDataParaIso(dataBr: string): string {
@@ -215,9 +236,6 @@ export class CadastroComponent implements OnInit {
 
     const raw = this.cadastroForm.getRawValue();
     const temNumero = raw.temNumero === 'Sim';
-    const enderecoFinal = temNumero && (raw.numeroCasa ?? '').trim()
-      ? `${(raw.endereco ?? '').trim()}, nº ${(raw.numeroCasa ?? '').trim()}`
-      : (raw.endereco ?? '').trim();
 
     const payload = {
       nome: (raw.nome ?? '').trim(),

@@ -68,75 +68,77 @@
 
       @if (!editando) {
       <dl class="grade-detalhes">
-        <div>
-          <dt>Nome</dt>
+        <div class="linha-detalhe">
+          <dt>Nome:</dt>
           <dd>{{ u.nome || '-' }}</dd>
         </div>
-        <div>
-          <dt>E-mail</dt>
+        <div class="linha-detalhe">
+          <dt>E-mail:</dt>
           <dd>{{ u.email || '-' }}</dd>
         </div>
-        <div>
-          <dt>Data de nascimento</dt>
+        <div class="linha-detalhe">
+          <dt>Data de nascimento:</dt>
           <dd>{{ formatarData(u.dataNascimento) }}</dd>
         </div>
-        <div>
-          <dt>Idade</dt>
+        <div class="linha-detalhe">
+          <dt>Idade:</dt>
           <dd>{{ u.idade ?? '-' }}</dd>
         </div>
-        <div>
-          <dt>CPF</dt>
+        <div class="linha-detalhe">
+          <dt>CPF:</dt>
           <dd>{{ formatarCpf(u.cpf) }}</dd>
         </div>
-        <div>
-          <dt>Sexo</dt>
+        <div class="linha-detalhe">
+          <dt>Sexo:</dt>
           <dd>{{ u.sexo || '-' }}</dd>
         </div>
-        <div>
-          <dt>Estado civil</dt>
+        <div class="linha-detalhe">
+          <dt>Estado civil:</dt>
           <dd>{{ u.estadoCivil || '-' }}</dd>
         </div>
 
         @if (u.conjuge) {
-        <div>
-          <dt>Cônjuge</dt>
+        <div class="linha-detalhe">
+          <dt>Cônjuge:</dt>
           <dd>{{ u.conjuge }}</dd>
         </div>
         }
 
-        <div>
-          <dt>CEP</dt>
+        <div class="linha-detalhe">
+          <dt>CEP:</dt>
           <dd>{{ formatarCep(u.cep) }}</dd>
         </div>
-        <div>
-          <dt>Cidade</dt>
+        <div class="linha-detalhe">
+          <dt>Cidade:</dt>
           <dd>{{ u.cidade || '-' }}</dd>
         </div>
-        <div>
-          <dt>Estado</dt>
+        <div class="linha-detalhe">
+          <dt>Estado:</dt>
           <dd>{{ u.estado || '-' }}</dd>
         </div>
-        <div>
-          <dt>Endereço</dt>
+        <div class="linha-detalhe">
+          <dt>Endereço:</dt>
           <dd>{{ u.endereco || '-' }}</dd>
         </div>
-        <div>
-          <dt>Casa tem número</dt>
+        <div class="linha-detalhe">
+          <dt>Casa tem número:</dt>
           <dd>{{ u.temNumero ? 'Sim' : 'Não' }}</dd>
         </div>
 
         @if (u.temNumero) {
-        <div>
-          <dt>Número da casa</dt>
+        <div class="linha-detalhe">
+          <dt>Número da casa:</dt>
           <dd>{{ u.numeroCasa || '-' }}</dd>
         </div>
         }
 
-        <div>
-          <dt>Complemento</dt>
+        <div class="linha-detalhe">
+          <dt>Complemento:</dt>
           <dd>{{ u.complemento || '-' }}</dd>
         </div>
       </dl>
+
+
       } @else {
       <form [formGroup]="edicaoForm" (ngSubmit)="salvarEdicaoParcial()" class="form-edicao">
         <label>
