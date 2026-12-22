@@ -60,7 +60,20 @@ public class UsuarioController {
 
         String cpfLimpo = apenasDigitos(dto.getCpf());
         if (cpfLimpo == null || cpfLimpo.length() != 11) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CPF inválido.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CPF inválido. Digite os 11 números.");
+        }
+
+        if (usuarioRepository.existsByCpf(cpfLimpo)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("CPF já cadastrado.");
+        }
+
+        if (usuarioRepository.existsByEmail(dto.getEmail().trim())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("E-mail já cadastrado.");
+        }
+
+        boolean temNumero = Boolean.TRUE.equals(dto.getTemNumero());
+        if (temNumero && (dto.getNumeroCasa() == null || dto.getNumeroCasa().isBlank())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Informe o número da casa.");
         }
 
         String cepLimpo = apenasDigitos(dto.getCep());
@@ -90,6 +103,8 @@ public class UsuarioController {
         novoUsuario.setEstado(dto.getEstado().trim());
         novoUsuario.setEndereco(dto.getEndereco().trim());
         novoUsuario.setComplemento(dto.getComplemento().trim());
+        novoUsuario.setTemNumero(temNumero);
+        novoUsuario.setNumeroCasa(temNumero ? dto.getNumeroCasa().trim() : null);
 
         usuarioRepository.save(novoUsuario);
 
@@ -159,7 +174,11 @@ public class UsuarioController {
         }
 
         if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
-            usuario.setEmail(dto.getEmail().trim());
+            String novoEmail = dto.getEmail().trim();
+            if (!novoEmail.equalsIgnoreCase(usuario.getEmail()) && usuarioRepository.existsByEmail(novoEmail)) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("E-mail já cadastrado por outro usuário.");
+            }
+            usuario.setEmail(novoEmail);
         }
 
         if (dto.getSenha() != null && !dto.getSenha().isBlank()) {
@@ -174,7 +193,10 @@ public class UsuarioController {
         if (dto.getCpf() != null && !dto.getCpf().isBlank()) {
             String cpfLimpo = apenasDigitos(dto.getCpf());
             if (cpfLimpo.length() != 11) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CPF inválido.");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CPF inválido. Digite os 11 números.");
+            }
+            if (!cpfLimpo.equals(usuario.getCpf()) && usuarioRepository.existsByCpf(cpfLimpo)) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("CPF já cadastrado por outro usuário.");
             }
             usuario.setCpf(cpfLimpo);
         }
@@ -216,6 +238,17 @@ public class UsuarioController {
 
         if (dto.getComplemento() != null && !dto.getComplemento().isBlank()) {
             usuario.setComplemento(dto.getComplemento().trim());
+        }
+
+        if (dto.getTemNumero() != null) {
+            usuario.setTemNumero(dto.getTemNumero());
+            if (!dto.getTemNumero()) {
+                usuario.setNumeroCasa(null);
+            }
+        }
+
+        if (dto.getNumeroCasa() != null) {
+            usuario.setNumeroCasa(dto.getNumeroCasa().isBlank() ? null : dto.getNumeroCasa().trim());
         }
 
         Usuario usuarioAtualizado = usuarioRepository.save(Objects.requireNonNull(usuario));

@@ -13,12 +13,14 @@ public class UsuarioResponseDTO {
     private String cpf;
     private String sexo;
     private String estadoCivil;
+    private String conjuge;
     private String cep;
     private String cidade;
     private String estado;
     private String endereco;
     private String complemento;
-    private String conjuge;
+    private Boolean temNumero;
+    private String numeroCasa;
 
     public UsuarioResponseDTO() {
     }
@@ -37,7 +39,9 @@ public class UsuarioResponseDTO {
             String cidade,
             String estado,
             String endereco,
-            String complemento) {
+            String complemento,
+            Boolean temNumero,
+            String numeroCasa) {
         this.id = id;
         this.nome = nome;
         this.email = email;
@@ -52,6 +56,8 @@ public class UsuarioResponseDTO {
         this.estado = estado;
         this.endereco = endereco;
         this.complemento = complemento;
+        this.temNumero = temNumero;
+        this.numeroCasa = numeroCasa;
     }
 
     public UsuarioResponseDTO(Usuario usuario) {
@@ -69,6 +75,8 @@ public class UsuarioResponseDTO {
         this.estado = usuario.getEstado();
         this.endereco = usuario.getEndereco();
         this.complemento = usuario.getComplemento();
+        this.temNumero = usuario.getTemNumero();
+        this.numeroCasa = usuario.getNumeroCasa();
     }
 
     public Integer getId() {
@@ -135,6 +143,14 @@ public class UsuarioResponseDTO {
         this.estadoCivil = estadoCivil;
     }
 
+    public String getConjuge() {
+        return conjuge;
+    }
+
+    public void setConjuge(String conjuge) {
+        this.conjuge = conjuge;
+    }
+
     public String getCep() {
         return cep;
     }
@@ -175,12 +191,19 @@ public class UsuarioResponseDTO {
         this.complemento = complemento;
     }
 
-    public String getConjuge() {
-        return conjuge;
+    public Boolean getTemNumero() {
+        return temNumero;
     }
 
-    public void setConjuge(String conjuge) {
-        this.conjuge = conjuge;
+    public void setTemNumero(Boolean temNumero) {
+        this.temNumero = temNumero;
     }
 
+    public String getNumeroCasa() {
+        return numeroCasa;
+    }
+
+    public void setNumeroCasa(String numeroCasa) {
+        this.numeroCasa = numeroCasa;
+    }
 }

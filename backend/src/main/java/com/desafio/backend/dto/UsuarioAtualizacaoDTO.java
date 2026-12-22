@@ -18,6 +18,8 @@ public class UsuarioAtualizacaoDTO {
     private String endereco;
     private String complemento;
     private String conjuge;
+    private Boolean temNumero;
+    private String numeroCasa;
 
     // Getters e Setters
     public String getNomeCompleto() {
@@ -130,6 +132,22 @@ public class UsuarioAtualizacaoDTO {
 
     public void setConjuge(String conjuge) {
         this.conjuge = conjuge;
+    }
+
+    public Boolean getTemNumero() {
+        return temNumero;
+    }
+
+    public void setTemNumero(Boolean temNumero) {
+        this.temNumero = temNumero;
+    }
+
+    public String getNumeroCasa() {
+        return numeroCasa;
+    }
+
+    public void setNumeroCasa(String numeroCasa) {
+        this.numeroCasa = numeroCasa;
     }
 
 }

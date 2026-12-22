@@ -232,7 +232,9 @@ export class CadastroComponent implements OnInit {
       cep: this.apenasDigitos(raw.cep ?? ''),
       cidade: (raw.cidade ?? '').trim(),
       estado: (raw.estado ?? '').trim(),
-      endereco: enderecoFinal,
+      endereco: (raw.endereco ?? '').trim(),
+      temNumero,
+      numeroCasa: temNumero ? (raw.numeroCasa ?? '').trim() : null,
       complemento: (raw.complemento ?? '').trim()
     };
 

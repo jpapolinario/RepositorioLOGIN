@@ -53,6 +53,12 @@ public class Usuario {
     @Column
     private String conjuge;
 
+    @Column(name = "tem_numero", nullable = false)
+    private Boolean temNumero;
+
+    @Column(name = "numero_casa", length = 20)
+    private String numeroCasa;
+
     public Usuario() {
     }
 
@@ -175,6 +181,22 @@ public class Usuario {
 
     public void setConjuge(String conjuge) {
         this.conjuge = conjuge;
+    }
+
+    public Boolean getTemNumero() {
+        return temNumero;
+    }
+
+    public void setTemNumero(Boolean temNumero) {
+        this.temNumero = temNumero;
+    }
+
+    public String getNumeroCasa() {
+        return numeroCasa;
+    }
+
+    public void setNumeroCasa(String numeroCasa) {
+        this.numeroCasa = numeroCasa;
     }
 
 }

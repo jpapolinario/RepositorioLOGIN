@@ -52,6 +52,11 @@ public class UsuarioCadastroDTO {
 
     private String conjuge;
 
+    @NotNull(message = "Informe se a casa tem número.")
+    private Boolean temNumero;
+
+    private String numeroCasa;
+
     // Getters e Setters
     public String getNome() {
         return nome;
@@ -163,6 +168,22 @@ public class UsuarioCadastroDTO {
 
     public void setConjuge(String conjuge) {
         this.conjuge = conjuge;
+    }
+
+    public Boolean getTemNumero() {
+        return temNumero;
+    }
+
+    public void setTemNumero(Boolean temNumero) {
+        this.temNumero = temNumero;
+    }
+
+    public String getNumeroCasa() {
+        return numeroCasa;
+    }
+
+    public void setNumeroCasa(String numeroCasa) {
+        this.numeroCasa = numeroCasa;
     }
 
 }
