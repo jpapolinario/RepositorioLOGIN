@@ -1,63 +1,26 @@
-<div style="max-width: 750px; margin: 40px auto; font-family: sans-serif;">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-    <h2 style="margin: 0;">Usuários Cadastrados</h2>
-    <div>
-      <button type="button" (click)="carregarUsuarios()" style="padding: 8px 14px; cursor: pointer; margin-right: 8px;">
-        Atualizar
-      </button>
-      <a routerLink="/cadastro" style="margin-right: 12px;">Novo cadastro</a>
-      <button type="button" (click)="sair()" style="padding: 8px 14px; cursor: pointer;">
-        Sair
-      </button>
+<div class="lista-container">
+  <div class="topo-acoes">
+    <h2>Usuários Cadastrados</h2>
+
+    <div class="botoes-topo">
+      <button type="button" (click)="carregarUsuarios()">Atualizar</button>
+      <button type="button" (click)="novoCadastro()">Novo cadastro</button>
+      <button type="button" (click)="sair()">Sair</button>
     </div>
   </div>
-
-  @if (!carregando && erro) {
-  <p style="color: red;">
-    {{ erro }}
-  </p>
-  }
 
   @if (mensagem) {
-  <p style="color: green;">
-    {{ mensagem }}
-  </p>
+  <p class="mensagem-sucesso">{{ mensagem }}</p>
   }
 
-  @if (usuarioEditandoId !== null) {
-  <div style="border: 1px solid #ccc; padding: 16px; margin-bottom: 20px; border-radius: 6px;">
-    <h3 style="margin-top: 0;">Editando Usuário #{{ usuarioEditandoId }}</h3>
-
-    <div style="margin-bottom: 10px;">
-      <label for="editNome">Nome:</label><br>
-      <input id="editNome" type="text" [(ngModel)]="editForm.nome" style="width: 100%; padding: 8px;">
-    </div>
-
-    <div style="margin-bottom: 10px;">
-      <label for="editEmail">E-mail:</label><br>
-      <input id="editEmail" type="email" [(ngModel)]="editForm.email" style="width: 100%; padding: 8px;">
-    </div>
-
-    <div style="margin-bottom: 12px;">
-      <label for="editSenha">Nova senha (opcional):</label><br>
-      <input id="editSenha" type="password" [(ngModel)]="editForm.senha" style="width: 100%; padding: 8px;">
-    </div>
-
-    <button type="button" (click)="salvarEdicao()" style="padding: 8px 14px; cursor: pointer; margin-right: 8px;">
-      Salvar alterações
-    </button>
-    <button type="button" (click)="cancelarEdicao()" style="padding: 8px 14px; cursor: pointer;">
-      Cancelar
-    </button>
-  </div>
+  @if (erro && !usuarioSelecionado) {
+  <p class="mensagem-erro">{{ erro }}</p>
   }
 
   @if (carregando) {
-  <p>Carregando usuários...</p>
-  } @else if (usuarios.length === 0) {
-  <p>Nenhum usuário encontrado.</p>
+  <p>Carregando...</p>
   } @else {
-  <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse; text-align: left;">
+  <table>
     <thead>
       <tr>
         <th>ID</th>
@@ -72,18 +35,203 @@
         <td>{{ usuario.id }}</td>
         <td>{{ usuario.nome }}</td>
         <td>{{ usuario.email }}</td>
-        <td>
-          <button type="button" (click)="iniciarEdicao(usuario)"
-            style="padding: 6px 12px; cursor: pointer; margin-right: 6px;">
-            Editar
-          </button>
-          <button type="button" (click)="excluirUsuario(usuario.id)" style="padding: 6px 12px; cursor: pointer;">
-            Excluir
-          </button>
+        <td class="acoes-linha">
+          <button type="button" (click)="abrirDetalhes(usuario)">Detalhes</button>
+          <button type="button" (click)="excluirUsuario(usuario)">Excluir</button>
         </td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="4">Nenhum usuário encontrado.</td>
       </tr>
       }
     </tbody>
   </table>
+  }
+
+  @if (usuarioSelecionado; as u) {
+  <div class="modal-backdrop" (click)="fecharDetalhes()">
+    <div class="modal-detalhes" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Detalhes do Usuário #{{ u.id }}</h3>
+        <div class="modal-acoes">
+          @if (!editando) {
+          <button type="button" (click)="iniciarEdicao()">Editar</button>
+          }
+          <button type="button" (click)="fecharDetalhes()">Fechar</button>
+        </div>
+      </div>
+
+      @if (erro) {
+      <p class="mensagem-erro">{{ erro }}</p>
+      }
+
+      @if (!editando) {
+      <dl class="grade-detalhes">
+        <div>
+          <dt>Nome</dt>
+          <dd>{{ u.nome || '-' }}</dd>
+        </div>
+        <div>
+          <dt>E-mail</dt>
+          <dd>{{ u.email || '-' }}</dd>
+        </div>
+        <div>
+          <dt>Data de nascimento</dt>
+          <dd>{{ formatarData(u.dataNascimento) }}</dd>
+        </div>
+        <div>
+          <dt>Idade</dt>
+          <dd>{{ u.idade ?? '-' }}</dd>
+        </div>
+        <div>
+          <dt>CPF</dt>
+          <dd>{{ formatarCpf(u.cpf) }}</dd>
+        </div>
+        <div>
+          <dt>Sexo</dt>
+          <dd>{{ u.sexo || '-' }}</dd>
+        </div>
+        <div>
+          <dt>Estado civil</dt>
+          <dd>{{ u.estadoCivil || '-' }}</dd>
+        </div>
+
+        @if (u.conjuge) {
+        <div>
+          <dt>Cônjuge</dt>
+          <dd>{{ u.conjuge }}</dd>
+        </div>
+        }
+
+        <div>
+          <dt>CEP</dt>
+          <dd>{{ formatarCep(u.cep) }}</dd>
+        </div>
+        <div>
+          <dt>Cidade</dt>
+          <dd>{{ u.cidade || '-' }}</dd>
+        </div>
+        <div>
+          <dt>Estado</dt>
+          <dd>{{ u.estado || '-' }}</dd>
+        </div>
+        <div>
+          <dt>Endereço</dt>
+          <dd>{{ u.endereco || '-' }}</dd>
+        </div>
+        <div>
+          <dt>Casa tem número</dt>
+          <dd>{{ u.temNumero ? 'Sim' : 'Não' }}</dd>
+        </div>
+
+        @if (u.temNumero) {
+        <div>
+          <dt>Número da casa</dt>
+          <dd>{{ u.numeroCasa || '-' }}</dd>
+        </div>
+        }
+
+        <div>
+          <dt>Complemento</dt>
+          <dd>{{ u.complemento || '-' }}</dd>
+        </div>
+      </dl>
+      } @else {
+      <form [formGroup]="edicaoForm" (ngSubmit)="salvarEdicaoParcial()" class="form-edicao">
+        <label>
+          Nome completo
+          <input type="text" formControlName="nomeCompleto" />
+        </label>
+
+        <label>
+          E-mail
+          <input type="email" formControlName="email" />
+        </label>
+
+        <label>
+          Data de nascimento
+          <input type="text" formControlName="dataNascimento" (input)="onDataNascimentoInput($event)" maxlength="10" />
+        </label>
+
+        <label>
+          CPF
+          <input type="text" formControlName="cpf" (input)="onCpfInput($event)" maxlength="14" />
+        </label>
+
+        <label>
+          Sexo
+          <select formControlName="sexo">
+            <option value="Masculino">Masculino</option>
+            <option value="Feminino">Feminino</option>
+          </select>
+        </label>
+
+        <label>
+          Estado civil
+          <select formControlName="estadoCivil">
+            <option value="Solteiro(a)">Solteiro(a)</option>
+            <option value="Casado(a)">Casado(a)</option>
+            <option value="Divorciado(a)">Divorciado(a)</option>
+            <option value="Viúvo(a)">Viúvo(a)</option>
+          </select>
+        </label>
+
+        @if (ehCasadoEdicao) {
+        <label>
+          Cônjuge
+          <input type="text" formControlName="conjuge" />
+        </label>
+        }
+
+        <label>
+          CEP
+          <input type="text" formControlName="cep" (input)="onCepInput($event)" maxlength="9" />
+        </label>
+
+        <label>
+          Cidade
+          <input type="text" formControlName="cidade" />
+        </label>
+
+        <label>
+          Estado
+          <input type="text" formControlName="estado" />
+        </label>
+
+        <label>
+          Endereço
+          <input type="text" formControlName="endereco" />
+        </label>
+
+        <label class="checkbox-linha">
+          <input type="checkbox" formControlName="temNumero" />
+          Casa tem número
+        </label>
+
+        @if (casaTemNumeroEdicao) {
+        <label>
+          Número da casa
+          <input type="text" formControlName="numeroCasa" />
+        </label>
+        }
+
+        <label>
+          Complemento
+          <input type="text" formControlName="complemento" />
+        </label>
+
+        <div class="acoes-edicao">
+          <button type="submit" [disabled]="salvandoEdicao">
+            {{ salvandoEdicao ? 'Salvando...' : 'Salvar alterações' }}
+          </button>
+          <button type="button" (click)="cancelarEdicao()" [disabled]="salvandoEdicao">
+            Cancelar
+          </button>
+        </div>
+      </form>
+      }
+    </div>
+  </div>
   }
 </div>
